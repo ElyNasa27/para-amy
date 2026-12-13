@@ -642,7 +642,7 @@ function showQuestion(){const d=G.data;const box=showOv(`<p class="bh">💌</p><
  box.querySelector('#y1').onclick=yes;box.querySelector('#y2').onclick=yes}
 function showCredits(){const d=G.data;G.rain=999;const box=showOv(`<div class="roll"><div class="rin"></div></div><div class="cbtns"><button type="button" class="btn pri" id="again">↺ JUGAR DE NUEVO</button></div>`,'credov');
  const rin=box.querySelector('.rin');const add=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;rin.appendChild(e);return e};
- add('h4','FIN');add('p','LA AVENTURA DE','nm');add('p',`${d.p1.name} & ${d.p2.name}`.toUpperCase(),'nm');add('h4','PROTAGONISTAS');add('p',d.p1.name);add('p',d.p2.name);
+ add('h4','CONTINUARÁ…');add('p','LA AVENTURA DE','nm');add('p',`${d.p1.name} & ${d.p2.name}`.toUpperCase(),'nm');add('h4','PROTAGONISTAS');add('p',d.p1.name);add('p',d.p2.name);
  add('h4','NIVELES');d.mems.forEach((m,i)=>add('p',`${i+1}. ${m.title}${m.date?' — '+m.date:''}`));add('h4','CORAZONES JUNTADOS');const tot=add('p','0','tot');add('h4',TYPES[d.type].tag);add('p','Hecho con mucho amor ♥');
  let v=0;const N=G.hearts,st=performance.now();(function f(){const p=Math.min(1,(performance.now()-st)/1600);const nv=Math.round(N*p);if(nv!==v){v=nv;tot.textContent=v;sfx('tick')}if(p<1)requestAnimationFrame(f)})();
  box.querySelector('#again').onclick=()=>{hideOv();G.hearts=0;G.li=0;G.rain=0;G.parts=[];G.scene='title'};}
