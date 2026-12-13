@@ -161,7 +161,7 @@ textarea{resize:vertical;line-height:1.45}
 .paper.in{animation:paperup .6s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes paperup{from{transform:translateY(40px);opacity:0}}
 .lth{font-size:10px;color:var(--acc);margin:0 0 8px}
-.paper .tw{font-size:18px;text-align:left;margin:0}
+.paper .tw{font-size:18px;text-align:left;margin:0;white-space:pre-line}
 .sig{text-align:right;font-weight:800;margin:10px 0 0;min-height:1.2em}
 .qq{font-size:13px;margin:6px 0 4px}
 .qb{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
@@ -242,17 +242,7 @@ const TYPES={
 };
 const STEPS=['TIPO DE JUEGO','JUGADOR 1','JUGADOR 2','RECUERDOS','MENSAJE FINAL','VISTA PREVIA'];
 
-function defaults(){return{v:1,type:'navidad',step:0,unlocked:false,
- p1:{name:'Ely',skin:1,hair:'largo',hc:1,outfit:'sueter',oc:0,acc:'gorro'},
- p2:{name:'Amy',skin:1,hair:'mono',hc:0,outfit:'vestido',oc:1,acc:'flor'},
- mems:[
-  {title:'Una tarde cualquiera',text:'De pronto mi mente solo giraba hacia ti.',date:'13 de mayo',scene:'ciudad',photo:''},
-  {title:'Mi carta',text:'Te escribí todo lo que me callaba. ¡Me temblaba el pulso!',date:'18 de mayo',scene:'cafe',photo:''},
-  {title:'El primer beso',text:'Uno, luego otro, luego otro más… por si acaso.',date:'20 de junio',scene:'cine',photo:''},
-  {title:'¿Quieres ser mi novia?',text:'Me lo preguntaste tú y se me llenaron los ojos de lágrimas.',date:'20 de agosto',scene:'montana',photo:''},
-  {title:'5 días en la playa',text:'Olas fuertes, casi comida de cocodrilos y casi perdemos el bus.',date:'4 de diciembre',scene:'playa',photo:''}],
- letter:'Quiero amarte sin prisa y sin miedo, solo tú y yo, y volver a enamorarme de ti todos los días como si fuera la primera vez. Gracias por hacerme volver a sentir. Feliz Navidad, mi amor. Te amo, morcita ♡',
- ask:true,question:'¿Pasamos la Navidad juntas, morcita?'}}
+function defaults(){return {"v": 1, "type": "navidad", "step": 0, "unlocked": true, "p1": {"name": "Ely", "skin": 1, "hair": "rizado", "hc": 0, "outfit": "vestido", "oc": 1, "acc": "flor"}, "p2": {"name": "Amy", "skin": 1, "hair": "largo", "hc": 0, "outfit": "sueter", "oc": 0, "acc": "gorro"}, "mems": [{"title": "Una tarde cualquiera", "text": "De pronto mi mente solo giraba hacia ti.", "date": "13 de mayo", "scene": "ciudad", "photo": ""}, {"title": "Mi carta", "text": "Te escribí todo lo que me callaba. ¡Me temblaba el pulso!", "date": "18 de mayo", "scene": "cafe", "photo": ""}, {"title": "El primer beso", "text": "Uno, luego otro, luego otro más… me sentía en una película de vida o muerte!!! ", "date": "20 de junio", "scene": "cine", "photo": ""}, {"title": "¿Quieres ser mi novia?", "text": "Me lo preguntaste tú y me sentí como si flotar en el aire.💗 ", "date": "20 de agosto", "scene": "montana", "photo": ""}, {"title": "5 días en la playa", "text": "Olas fuertes, casi comida de cocodrilos y casi perdemos el bus🤣lo repetiría mil veces🥴💗", "date": "4 de diciembre", "scene": "playa", "photo": ""}], "letter": "Quiero amarte sin prisa por el resto de los días solo tú y yo, y volver a enamorarme de ti todos los días como la primera vez. Gracias por hacerme volver a sentir lo que es amar y ser amada de veritas💗quiero seguir disfrutando tu compañía. \nFeliz Navidad, mi amor. Te amo muchiniiii, morcita miaa💗 ", "ask": true, "question": "Quieres que pasemos la Navidad juntas, morcita?😽 "}}
 
 function normalize(d){
  const D=defaults();if(!d||typeof d!=='object')return D;
