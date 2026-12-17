@@ -168,7 +168,7 @@ textarea{resize:vertical;line-height:1.45}
 .yes2{background:linear-gradient(90deg,#ff7aa2,#ffd166,#7fd1a8,#8fb4d6,#b69cff,#ff7aa2);background-size:300% 100%;color:#fff!important;text-shadow:1px 1px 0 var(--ink);animation:rb 2s linear infinite,pls 1s ease-in-out infinite}
 @keyframes rb{to{background-position:300% 0}}
 @keyframes pls{50%{transform:scale(1.08)}}
-.btn.no{position:absolute;left:calc(50% - 30px);top:78%;z-index:7;transition:left .16s,top .16s}
+.btn.no{position:absolute;left:calc(50% - 30px);top:78%;z-index:7;max-width:230px;white-space:normal;line-height:1.6;transition:left .16s,top .16s}
 .big{font-size:14px;line-height:1.8}
 .bh{font-size:60px;margin:8px 0;animation:pls .8s infinite}
 .credov{display:flex;flex-direction:column;max-height:calc(100% - 10px)}
@@ -633,12 +633,12 @@ function showLetter(){const d=G.data;const box=showOv(`<div class="env"><div cla
  cn.onclick=()=>{if(d.ask&&d.question.trim())showQuestion();else showCredits()}}
 function showQuestion(){const d=G.data;const box=showOv(`<p class="bh">💌</p><p class="px qq"></p><div class="qb"><button type="button" class="btn pri" id="y1">SÍ 💖</button><button type="button" class="btn yes2" id="y2">¡SÍ! ✨</button></div>`,'qov');
  box.querySelector('.qq').textContent=d.question;const ov=$('#ov'),no=document.createElement('button');no.type='button';no.className='btn no';no.textContent='NO';ov.appendChild(no);
- const NOS=['NO','¿SEGURA?','PIÉNSALO 🥺','¡NOP!','NI MODO 😜','¡ATRÁPAME!','JAJA NO'];let k=0;
- const flee=e=>{if(e){e.preventDefault();e.stopPropagation()}const o=ov.getBoundingClientRect(),b=no.getBoundingClientRect(),bx=box.getBoundingClientRect();let x,y,tries=0;
+ const NOS=['NO','¿Quieres un besito para que cambies de opinión?','¿Me pongo de rodillas, morcita?','Amooooooooooorrrrrrr','😭😭😭😭😭','¿Me vas a dejar por Tung Tung Sahur??','¿Me vas a dejar separada de Alonsa?? 😭😭😭'];let k=0;
+ let lastF=0;const flee=e=>{if(e){e.preventDefault();e.stopPropagation()}const now=performance.now();if(now-lastF<350)return;lastF=now;no.textContent=NOS[++k%NOS.length];const o=ov.getBoundingClientRect(),b=no.getBoundingClientRect(),bx=box.getBoundingClientRect();let x,y,tries=0;
   do{x=10+Math.random()*(o.width-b.width-20);y=10+Math.random()*(o.height-b.height-20);tries++}while(tries<30&&x+b.width>bx.left-o.left-6&&x<bx.right-o.left+6&&y+b.height>bx.top-o.top-6&&y<bx.bottom-o.top+6);
-  no.style.left=x+'px';no.style.top=y+'px';no.textContent=NOS[++k%NOS.length];sfx('no');vib(10)};
+  no.style.left=x+'px';no.style.top=y+'px';sfx('no');vib(10)};
  no.addEventListener('pointerdown',flee);no.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')flee(e)});no.addEventListener('click',flee);
- const yes=sup=>{no.remove();box.innerHTML=sup?'<p class="px big">¡LA AVENTURA<br>NOS AGUARDA!!</p><p class="bh">💖</p>':'<p class="px big">¡SABÍA QUE<br>DIRÍAS QUE SÍ!</p><p class="bh">💖</p>';sfx('win');vib([40,60,40,60,140]);G.rain=6;for(let q=0;q<4;q++)setTimeout(()=>burst(Math.random()*W,60+Math.random()*120,30,CONF,1),q*300);setTimeout(showCredits,3200)};
+ const yes=sup=>{no.remove();box.innerHTML=sup?'<p class="px big">¡LA AVENTURA<br>NOS AGUARDA!!</p><p class="bh">💖</p>':'<p class="px big">¡Me debes un montooooon de besitoossss!</p><p class="bh">💖</p>';sfx('win');vib([40,60,40,60,140]);G.rain=6;for(let q=0;q<4;q++)setTimeout(()=>burst(Math.random()*W,60+Math.random()*120,30,CONF,1),q*300);setTimeout(showCredits,3200)};
  box.querySelector('#y1').onclick=()=>yes(false);box.querySelector('#y2').onclick=()=>yes(true)}
 function showCredits(){const d=G.data;G.rain=999;const box=showOv(`<div class="roll"><div class="rin"></div></div><div class="cbtns"><button type="button" class="btn pri" id="again">↺ JUGAR DE NUEVO</button></div>`,'credov');
  const rin=box.querySelector('.rin');const add=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;rin.appendChild(e);return e};
