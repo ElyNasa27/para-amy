@@ -546,7 +546,7 @@ function charSprite(cfg,pose={},lean=0){
  const skinG=(x,y,r)=>rgr(c,x,y,r,shade(P.S,.2),P.S,shade(P.S,-.16));
  const hairG=(x,y,r)=>rgr(c,x,y,r,shade(P.H,P.H==='#2b2233'?.38:.35),P.H,shade(P.H,-.25));
  /* pelo de atrás */
- if(hair==='largo'){c.fillStyle=hairG(hx0,hy+3,11);c.beginPath();c.moveTo(hx0-6.9,hy-1);c.bezierCurveTo(hx0-8.4,hy+6,hx0-7.8,hy+10,hx0-6.6,hy+11.4);c.quadraticCurveTo(hx0,hy+12.8,hx0+6.6,hy+11.4);c.bezierCurveTo(hx0+7.8,hy+10,hx0+8.4,hy+6,hx0+6.9,hy-1);c.closePath();c.fill()}
+ if(hair==='largo'){c.fillStyle=hairG(hx0,hy+3,11);c.beginPath();c.moveTo(hx0-6.9,hy-1);c.bezierCurveTo(hx0-8.4,hy+4.6,hx0-7.8,hy+7.6,hx0-6.6,hy+8.6);c.quadraticCurveTo(hx0,hy+9.8,hx0+6.6,hy+8.6);c.bezierCurveTo(hx0+7.8,hy+7.6,hx0+8.4,hy+4.6,hx0+6.9,hy-1);c.closePath();c.fill()}
  if(hair==='rizado'){const L=[];for(let i=0;i<=10;i++){const a=Math.PI*.88+i*(Math.PI*1.24/10);L.push([hx0+Math.cos(a)*6.9,hy-.4+Math.sin(a)*6.9,2.3])}L.push([hx0-6.4,hy+4,2.2],[hx0+6.4,hy+4,2.2],[hx0-6,hy+6.8,2],[hx0+6,hy+6.8,2],[hx0-5,hy+8.8,1.7],[hx0+5,hy+8.8,1.7]);for(const[a,b,q]of L)ball(c,a,b,q,P.H,P.H==='#2b2233'?.4:.35,-.3)}
  if(hair==='cola'){c.fillStyle=hairG(hx0-8,hy+1,8);c.beginPath();c.moveTo(hx0-4.4,hy-5.8);c.bezierCurveTo(hx0-11,hy-5,hx0-10.6,hy+1.4,hx0-9,hy+5.2);c.quadraticCurveTo(hx0-8,hy+7,hx0-7.2,hy+5);c.bezierCurveTo(hx0-7.7,hy+2,hx0-7.6,hy-1.4,hx0-3.6,hy-3.4);c.closePath();c.fill();
   c.strokeStyle=rgba('#ffffff',.22);c.lineWidth=.35;c.beginPath();c.moveTo(hx0-6.4,hy-4.4);c.bezierCurveTo(hx0-9.5,hy-2.6,hx0-9.3,hy+1.6,hx0-8.3,hy+4.4);c.stroke()}
@@ -590,7 +590,7 @@ function charSprite(cfg,pose={},lean=0){
   c.strokeStyle=rgba('#ffffff',.32);c.lineWidth=.6;c.lineCap='round';c.beginPath();c.arc(hx0-.6,hy-1,5.4,Math.PI*1.18,Math.PI*1.45);c.stroke()};
  if(hair==='rizado'){cap();const L=[];for(let i=0;i<7;i++){const a=Math.PI*1.08+i*(Math.PI*.84/6);L.push([hx0+Math.cos(a)*5.6,hy-.6+Math.sin(a)*5.6,1.7])}L.push([hx0-2.6,hy-3.4,1.5],[hx0+.4,hy-3.8,1.5],[hx0+3.2,hy-3.3,1.5]);for(const[a,b,q]of L)ball(c,a,b,q,P.H,.42,-.3)}
  else cap();
- if(hair==='largo'){c.fillStyle=hairG(hx0,hy+3,8);[-1,1].forEach(sd=>{c.beginPath();c.moveTo(hx0+sd*6.9,hy-1);c.quadraticCurveTo(hx0+sd*7.6,hy+5,hx0+sd*6.6,hy+9.6);c.lineTo(hx0+sd*5.2,hy+9);c.quadraticCurveTo(hx0+sd*5.8,hy+4,hx0+sd*5.4,hy+.6);c.closePath();c.fill()})}
+ if(hair==='largo'){c.fillStyle=hairG(hx0,hy+3,8);[-1,1].forEach(sd=>{c.beginPath();c.moveTo(hx0+sd*6.9,hy-1);c.quadraticCurveTo(hx0+sd*7.6,hy+4,hx0+sd*6.6,hy+7.6);c.lineTo(hx0+sd*5.2,hy+7.1);c.quadraticCurveTo(hx0+sd*5.8,hy+3.4,hx0+sd*5.4,hy+.6);c.closePath();c.fill()})}
  if(hair==='corto'){c.fillStyle=hairG(hx0,hy,7);[-1,1].forEach(sd=>{c.beginPath();c.ellipse(hx0+sd*6.2,hy+1.4,1.4,2.4,0,0,7);c.fill()})}
  if(hair==='mono'){ball(c,hx0,hy-8,2.8,P.H,.4,-.3);c.fillStyle=P.R;rrect(c,hx0-1.8,hy-6.4,3.6,1,.5);c.fill()}
  if(hair==='coletas'){[-1,1].forEach(sd=>{ball(c,hx0+sd*6.3,hy-2.8,1.3,P.R,.4,-.2)})}
