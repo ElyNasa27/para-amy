@@ -722,6 +722,7 @@ function drawAmb(){const a=TYPES[G.data.type].amb,c=gx;for(const p of G.amb){con
 function drawLevel(){const c=gx,L=G.lvl,S=scene(L.scene),cam=G.cam,d=G.data;
  strip(S.far,cam*.25);strip(S.mid,cam*.55);
  if(L.final&&d.type==='navidad')drawLights();
+ if(L.final)drawFw();
  drawGround(L,S,cam);
  for(const pl of L.plats){const x=pl.x-cam;if(x>W||x+pl.w<0)continue;drawPlat(S,x,pl.y,pl.w)}
  const bob=RM?0:Math.sin(G.t*4)*1.5,bs=SPR[TYPES[d.type].item];
@@ -735,6 +736,7 @@ function drawLevel(){const c=gx,L=G.lvl,S=scene(L.scene),cam=G.cam,d=G.data;
  if(!(p.inv>0&&Math.floor(G.t*15)%2)){const moving=Math.abs(p.vx)>12;drawChar(d.p1,p.x-cam,p.y,p.face,kissing?kp:{legs:!p.onG?'jump':moving&&Math.floor(p.anim/7)%2?'walk':'idle',blink:(G.t%3.3)<.12,happy,wave:G.met?Math.floor(G.t*5+1)%2+1:0,breath:!moving&&p.onG&&!RM&&Math.floor(G.t*1.6)%2===1},lean)}
  if(L.final)drawP2F();
  if(G.met&&(!G.kiss||G.kissed)){const mt=G.kiss?G.meetT-1:G.meetT;c.save();const s=1+Math.min(2,mt*1.6);c.translate((p.x+L.p2x)/2-cam,p.y-36-Math.min(12,mt*10));c.scale(s,s);glow(c,0,0,8,'#ff9fba',.4);di(SPR.heart,-5,-4.5);c.restore()}
+ if(L.final&&G.kissed){const a=clamp(Math.min((G.meetT-1.15)*4,(6-G.meetT)*3),0,1);if(a>0)drawSay(L.p2x-cam+20,T(3)-28,'Te amo',a)}
  if(!L.final&&G.amy&&G.amy.say){const A=G.amy,a=clamp(Math.min(A.say.t*3,(A.say.max-A.say.t)*5),0,1);drawSay(A.x-cam,A.y-30,A.say.s,a)}
  drawAmb();
  c.fillStyle=lg(c,0,0,0,18,[[0,'rgba(40,22,60,.6)'],[1,'rgba(40,22,60,.25)']]);c.fillRect(0,0,W,17.5);di(SPR.heart,4,3.6,11,9.9);c.save();c.translate(18,5);const sc=1+Math.max(0,G.pop)*.4;c.scale(sc,sc);txt('x'+G.hearts,0,0,8,'#ffffff','left','#000');c.restore();
@@ -813,7 +815,7 @@ function genFinal(){const N=36,top=new Array(N).fill(T(3)),items=[];for(let c=4;
  return{N,w:N*16,top,plats:[],items,foes:[],final:true,scene:G.data.type==='navidad'?'final_navidad':'final_amor',p2x:(N-4)*16+8}}
 function newPlayer(L){return{x:24,y:L.top[1],vx:0,vy:0,onG:true,face:1,buf:0,coy:0,inv:0,anim:0,safe:24}}
 function startLevel(i){const L=genLevel(G.data.mems[i],i);G.lvl=L;G.scene='level';G.met=false;G.p=newPlayer(L);G.cam=0;G.hist=[];G.lock=0;G.cardT=0;G.parts=[];G.texts=[];amyReset(i===0);if(i!==0)G.amy.cd=2.5;$('#game').dataset.ctl='on'}
-function startFinal(){const L=genFinal();G.lvl=L;G.scene='final';G.met=false;G.letterShown=false;G.p=newPlayer(L);G.cam=0;G.hist=[];G.lock=0;G.parts=[];G.texts=[];$('#game').dataset.ctl='on'}
+function startFinal(){const L=genFinal();G.fw={r:[],s:[]};G.fwT=undefined;G.lvl=L;G.scene='final';G.met=false;G.letterShown=false;G.p=newPlayer(L);G.cam=0;G.hist=[];G.lock=0;G.parts=[];G.texts=[];$('#game').dataset.ctl='on'}
 function toMap(){G.scene='map';G.mapT=0;G.mapArr=false;$('#game').dataset.ctl='off';const n=G.data.mems.length+1;G.pts=[];for(let j=0;j<n;j++){G.pts.push({x:Math.round(34+j*((W-68)/(n-1))),y:j===n-1?112:(j%2?100:140)})}}
 function blocked(L,x,y){const c0=Math.floor((x-4)/16),c1=Math.floor((x+3)/16);for(let c=c0;c<=c1;c++){const t=L.top[c];if(t!==undefined&&t<y-.5)return true}return false}
 function support(L,x,y0,y1){let best=null,full=true;const c0=Math.floor((x-4)/16),c1=Math.floor((x+3)/16);
@@ -827,8 +829,9 @@ function update(dt){G.t+=dt;if(G.shake>0)G.shake-=dt;if(G.pop>0)G.pop-=dt*3;updA
  if((G.scene==='level'||G.scene==='final')&&!G.ov)play(dt);
  if(G.cardT>0&&!G.ov){G.cardT-=dt;if(G.cardT<=0)showCard(G.li)}
  if(G.scene==='final'&&G.met&&!G.letterShown){G.meetT+=dt;
-  if(G.kiss&&!G.kissed&&G.meetT>1){G.kissed=true;sfx('kiss');setTimeout(()=>sfx('win'),300);vib([30,40,30,40,120]);G.rain=6;burst(G.lvl.p2x-6,G.p.y-22,40,['#ff5d8f','#ffb3c7','#ffffff','#ffd166'])}
-  if(G.meetT>(G.kiss?3.8:2.6)){G.letterShown=true;showLetter()}}}
+  if(G.kiss&&!G.kissed&&G.meetT>1){G.kissed=true;G.fwT=0;sfx('kiss');setTimeout(()=>sfx('win'),300);vib([30,40,30,40,120]);G.rain=6;burst(G.lvl.p2x-6,G.p.y-22,40,['#ff5d8f','#ffb3c7','#ffffff','#ffd166'])}
+  if(G.meetT>(G.kiss?6:2.6)){G.letterShown=true;showLetter()}}
+ fwUpd(dt)}
 function play(dt){const L=G.lvl,p=G.p;
  if(G.lock>0)G.lock-=dt;else{const dir=(I.r?1:0)-(I.l?1:0);p.vx+=(dir*SPEED-p.vx)*Math.min(1,dt*14);if(dir)p.face=dir}
  if(I.jp){p.buf=.13;I.jp=false}else p.buf-=dt;
@@ -863,20 +866,34 @@ function amyUpd(dt){const A=G.amy,L=G.lvl,p=G.p;if(!A)return;
  const h=G.hist[Math.max(0,G.hist.length-15)]||p,fx=h.x-h.face*12,fy=h.y;
  if(A.say){A.say.t-=dt;if(A.say.t<=0)A.say=null}
  if(A.intro>0){A.intro-=dt;if(A.intro<=0)amySay('Yo voy a cuidarte',3.4)}
- if(A.atk){const k=A.atk;k.t+=dt;const f=k.f,u=Math.min(1,k.t/k.dur);
-  A.x=k.x0+(f.x-k.x0)*u;A.y=k.y0+(f.y-k.y0)*u-Math.sin(u*Math.PI)*30;A.face=f.x>=k.x0?1:-1;A.leg='jump';
-  if(f.dead&&u<1){A.atk=null;A.ret={t:0,x0:A.x,y0:A.y}}
-  else if(u>=1){f.dead=true;sfx('stomp');burst(f.x,f.y-4,10,['#ff9fba','#fff',L.foeCol]);G.hearts+=2;G.pop=1;floatTxt(f.x,f.y-14,'+2');vib(15);A.atk=null;A.ret={t:0,x0:f.x,y0:f.y};amySay(pick(AMY_FIGHT),2.4)}}
- else if(A.ret){const r=A.ret;r.t+=dt;const u=Math.min(1,r.t/.45);A.x=r.x0+(fx-r.x0)*u;A.y=r.y0+(fy-r.y0)*u-Math.sin(u*Math.PI)*16;A.face=fx>=r.x0?1:-1;A.leg='jump';if(u>=1)A.ret=null}
+ if(A.atk){const k=A.atk,f=k.f;k.t+=dt;
+  if(f.dead&&k.ph!=='hop'){A.atk=null;A.ret={t:0,x0:A.x,y0:A.y}}
+  else if(k.ph==='run'){const dir=f.x>=A.x?1:-1,stop=f.x-dir*13;A.face=dir;A.x+=dir*Math.min(150*dt,Math.abs(stop-A.x));const u=clamp((A.x-k.x0)/((stop-k.x0)||1),0,1);A.y=k.y0+(f.y-k.y0)*u-(k.gap?Math.sin(u*Math.PI)*18:0);A.leg=k.gap&&u>.05&&u<.95?'jump':Math.floor(G.t*10)%2?'walk':'idle';if(Math.abs(stop-A.x)<.6||k.t>2.5){k.ph='hop';k.t=0;k.hx=A.x;k.hy=A.y}}
+  else{const u=Math.min(1,k.t/.32);A.x=k.hx+(f.x-k.hx)*u;A.y=k.hy+(f.y-k.hy)*u-Math.sin(u*Math.PI)*11;A.leg='jump';
+   if(u>=1){if(!f.dead){f.dead=true;sfx('stomp');burst(f.x,f.y-4,10,['#ff9fba','#fff',L.foeCol]);G.hearts+=2;G.pop=1;floatTxt(f.x,f.y-14,'+2');vib(15);amySay(pick(AMY_FIGHT),2.4)}A.atk=null;A.ret={t:0,x0:f.x,y0:f.y}}}}
+ else if(A.ret){const r=A.ret;r.t+=dt;const u=Math.min(1,r.t/.5);A.x=r.x0+(fx-r.x0)*u;A.y=r.y0+(fy-r.y0)*u-Math.sin(u*Math.PI)*(Math.abs(fy-r.y0)>2?10:3);A.face=fx>=A.x?1:-1;A.leg=Math.floor(G.t*10)%2?'walk':'idle';if(u>=1)A.ret=null}
  else{A.x=fx;A.y=fy;A.face=h.face;A.leg=!h.onG?'jump':Math.abs(h.vx)>12&&Math.floor(G.t*8+1)%2?'walk':'idle';
   let best=null,bd=1e9;for(const f of L.foes){if(f.dead||f.tg)continue;const d=(f.x-p.x)*(p.face||1);if(d>-20&&d<95&&Math.abs(f.x-p.x)<bd){bd=Math.abs(f.x-p.x);best=f}}
-  if(best&&G.lock<=0){best.tg=true;A.atk={f:best,t:0,dur:.5,x0:A.x,y0:A.y};sfx('jump')}}
+  if(best&&G.lock<=0){best.tg=true;let gap=false;const c0=Math.floor(Math.min(A.x,best.x)/16),c1=Math.floor(Math.max(A.x,best.x)/16);for(let c=c0;c<=c1;c++)if(L.top[c]===Infinity||Math.abs(L.top[c]-best.y)>1)gap=true;A.atk={f:best,t:0,ph:'run',gap,x0:A.x,y0:A.y}}}
  if(!A.say&&!A.intro){A.cd-=dt;if(L.chest&&!A.chestSaid&&L.chest.x-p.x<110){A.chestSaid=true;amySay('¡Ya casi llegamos, morcita!')}else if(A.cd<=0)amySay(pick(AMY_MOTIV))}}
 function drawSay(x,y,s,a){const c=gx,lines=wrapLines(s,118,6,3);c.font='6px PS2P, monospace';const tw=Math.max(...lines.map(l=>c.measureText(l).width)),bw=tw+10,bh=lines.length*8+6;
  const bx=clamp(x-bw/2,3,W-bw-3),by=Math.max(20,y-bh-6);c.save();c.globalAlpha=a;softShadow(c,bx+bw/2,by+bh+2,bw*.5,2.4,.25);
  c.fillStyle='#ffffff';rrect(c,bx,by,bw,bh,4);c.fill();c.beginPath();const tx=clamp(x,bx+6,bx+bw-6);c.moveTo(tx-3,by+bh-.5);c.lineTo(tx,by+bh+4.5);c.lineTo(tx+3,by+bh-.5);c.closePath();c.fill();
  c.strokeStyle='#ff8fb1';c.lineWidth=.8;rrect(c,bx,by,bw,bh,4);c.stroke();
  lines.forEach((l,i)=>txt(l,bx+bw/2,by+4+i*8,6,'#3a2440','center',null));c.restore()}
+
+/* fuegos artificiales del beso */
+const FWC=['#ff5d8f','#ffd166','#7fd1a8','#8fb4d6','#ffffff','#c9a0ff','#ff9f6b'];
+function fwUpd(dt){if(!G.fw)G.fw={r:[],s:[]};const F=G.fw;
+ if(G.scene==='final'&&G.kissed&&G.fwT!==undefined&&G.fwT<7){G.fwT+=dt;if(Math.random()<dt*(RM?1:3.2))F.r.push({x:30+Math.random()*(W-60),y:H+4,vy:-(150+Math.random()*50),ty:24+Math.random()*50,col:FWC[Math.floor(Math.random()*FWC.length)],tr:[]})}
+ for(const r of F.r){r.tr.push([r.x,r.y]);if(r.tr.length>6)r.tr.shift();r.y+=r.vy*dt;r.x+=Math.sin(r.y*.08)*.2;if(r.y<=r.ty){r.done=true;sfx('pop');const n=RM?14:38,c2=FWC[Math.floor(Math.random()*FWC.length)],heart=Math.random()<.35;
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2;let vx,vy;if(heart){const t=a,hx=16*Math.pow(Math.sin(t),3),hy=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));vx=hx*3.6;vy=hy*3.6}else{const sp=45+Math.random()*40;vx=Math.cos(a)*sp;vy=Math.sin(a)*sp}F.s.push({x:r.x,y:r.y,vx,vy,life:1.1+Math.random()*.5,max:1.6,col:i%3?r.col:c2})}}}
+ F.r=F.r.filter(r=>!r.done);
+ for(const p of F.s){p.vx*=1-dt*1.6;p.vy=p.vy*(1-dt*1.6)+38*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt}F.s=F.s.filter(p=>p.life>0)}
+function drawFw(){const F=G.fw;if(!F||(!F.r.length&&!F.s.length))return;const c=gx;c.save();c.globalCompositeOperation='lighter';
+ for(const r of F.r){r.tr.forEach(([x,y],i)=>{c.globalAlpha=(i+1)/r.tr.length*.6;c.fillStyle='#ffe9b0';c.beginPath();c.arc(x,y,.7,0,7);c.fill()});c.globalAlpha=1;glow(c,r.x,r.y,4,'#fff3c4',.8)}
+ for(const p of F.s){const a=clamp(p.life/p.max*1.4,0,1);c.globalAlpha=a;glow(c,p.x,p.y,3.2,p.col,.55);c.fillStyle='#ffffff';c.beginPath();c.arc(p.x,p.y,.55,0,7);c.fill()}
+ c.restore()}
 /* dibujo */
 function txt(s,x,y,size=8,col='#fff',al='center',sh='#3a2440'){const c=gx;c.font=`${size}px PS2P, monospace`;c.textAlign=al;c.textBaseline='top';if(sh){c.fillStyle=sh;c.fillText(s,x+1,y+1)}c.fillStyle=col;c.fillText(s,x,y)}
 function wrapLines(s,maxW,size,maxL){gx.font=`${size}px PS2P, monospace`;const words=s.split(/\s+/);const lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(gx.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);if(lines.length>maxL){lines.length=maxL;lines[maxL-1]=lines[maxL-1].replace(/.{0,2}$/,'…')}return lines}
