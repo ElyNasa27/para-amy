@@ -548,8 +548,8 @@ function charSprite(cfg,pose={},lean=0){
  /* pelo de atrás */
  if(hair==='largo'){c.fillStyle=hairG(hx0,hy+3,11);c.beginPath();c.moveTo(hx0-6.9,hy-1);c.bezierCurveTo(hx0-8.4,hy+6,hx0-7.8,hy+10,hx0-6.6,hy+11.4);c.quadraticCurveTo(hx0,hy+12.8,hx0+6.6,hy+11.4);c.bezierCurveTo(hx0+7.8,hy+10,hx0+8.4,hy+6,hx0+6.9,hy-1);c.closePath();c.fill()}
  if(hair==='rizado'){const L=[];for(let i=0;i<=10;i++){const a=Math.PI*.88+i*(Math.PI*1.24/10);L.push([hx0+Math.cos(a)*6.9,hy-.4+Math.sin(a)*6.9,2.3])}L.push([hx0-6.4,hy+4,2.2],[hx0+6.4,hy+4,2.2],[hx0-6,hy+6.8,2],[hx0+6,hy+6.8,2],[hx0-5,hy+8.8,1.7],[hx0+5,hy+8.8,1.7]);for(const[a,b,q]of L)ball(c,a,b,q,P.H,P.H==='#2b2233'?.4:.35,-.3)}
- if(hair==='cola'){c.fillStyle=hairG(hx0-8,hy+1,8);c.beginPath();c.moveTo(hx0-4.4,hy-5.8);c.bezierCurveTo(hx0-11.2,hy-5,hx0-10.8,hy+3,hx0-8.8,hy+8.8);c.quadraticCurveTo(hx0-7.9,hy+10.6,hx0-7.1,hy+8.6);c.bezierCurveTo(hx0-7.7,hy+3.4,hx0-7.6,hy-1.4,hx0-3.6,hy-3.4);c.closePath();c.fill();
-  c.strokeStyle=rgba('#ffffff',.22);c.lineWidth=.35;c.beginPath();c.moveTo(hx0-6.4,hy-4.4);c.bezierCurveTo(hx0-9.6,hy-2.6,hx0-9.4,hy+3,hx0-8.2,hy+7.6);c.stroke()}
+ if(hair==='cola'){c.fillStyle=hairG(hx0-8,hy+1,8);c.beginPath();c.moveTo(hx0-4.4,hy-5.8);c.bezierCurveTo(hx0-11,hy-5,hx0-10.6,hy+1.4,hx0-9,hy+5.2);c.quadraticCurveTo(hx0-8,hy+7,hx0-7.2,hy+5);c.bezierCurveTo(hx0-7.7,hy+2,hx0-7.6,hy-1.4,hx0-3.6,hy-3.4);c.closePath();c.fill();
+  c.strokeStyle=rgba('#ffffff',.22);c.lineWidth=.35;c.beginPath();c.moveTo(hx0-6.4,hy-4.4);c.bezierCurveTo(hx0-9.5,hy-2.6,hx0-9.3,hy+1.6,hx0-8.3,hy+4.4);c.stroke()}
  if(hair==='coletas'){[[-1,4.6],[1,4.6]].forEach(([sd])=>{c.fillStyle=hairG(hx0+sd*7.8,hy+4,4);c.beginPath();c.ellipse(hx0+sd*7.8,hy+4.2,2.3,3.9,sd*.25,0,7);c.fill()})}
  /* piernas */
  const legC=dress?P.S:P.P,lg0=pose.legs||'idle';
