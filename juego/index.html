@@ -363,7 +363,7 @@ const SPR={
  regalo:paint(["..R.R..","...R...","GGGRGGG","GWGRGGG","RRRRRRR","GGGRGGG","GGGRGGG"],{G:'#7fd1a8',R:'#ff5d8f',W:'#d9fff0'}),
  estrella:paint(["...Y...","..YYY..","YYYWYYY",".YYYYY.","..YYY..",".YY.YY.","Y.....Y"],{Y:'#ffd23f',W:'#fff'}),
  pastel:paint(["...F...","...C...",".PPPPP.","PWPWPWP","BBBBBBB","BPBBBPB","BBBBBBB"],{F:'#ffb347',C:'#8fb4d6',P:'#ff9fba',W:'#fff',B:'#f6c7a0'}),
- cat:paint(["X.....X...","XX...XX...","XXXXXXX...","XEXXXEX...","XXXNXXX..T",".XXXXXX..T",".XXXXXXXXT",".XX..XX..."],{X:'#f4a259',E:'#2b1d2a',N:'#ff8fab',T:'#e08a3f'})};
+ cat:paint(["K.....K.....","KP...PK.....","KKKWKKK.....","KEKWKEK....K","KKWNWKK....K",".WWWWWKKKKKK",".KWWWKKKKKK.",".KWWKKKKKKK.",".WW....WW..."],{K:'#3d3644',W:'#fbf7f2',P:'#f4a9ba',N:'#ff8fab',E:'#c9e86b'})};
 const BLOBC=new Map();
 function blobSpr(col){if(!BLOBC.has(col))BLOBC.set(col,paint(["...XXXX...","..XXXXXX..",".XXWXXWXX.",".XXEXXEXX.","XXXXXXXXXX","XXXXMMXXXX","XXXXXXXXXX",".X.X..X.X."],{X:col,W:'#fff',E:'#2b1d2a',M:'#2b1d2a'}));return BLOBC.get(col)}
 
@@ -600,7 +600,7 @@ function drawLevel(){const c=gx,L=G.lvl,S=scene(L.scene),cam=Math.round(G.cam),d
  for(const pl of L.plats){const x=Math.round(pl.x-cam);if(x>W||x+pl.w<0)continue;for(let k=0;k<pl.w;k+=16)c.drawImage(S.tt,0,0,16,8,x+k,pl.y,16,8);c.fillStyle='rgba(58,36,64,.5)';c.fillRect(x,pl.y+8,pl.w,1);c.fillRect(x,pl.y,1,8);c.fillRect(x+pl.w-1,pl.y,1,8)}
  const bob=RM?0:Math.round(Math.sin(G.t*4)*1.5),bs=SPR[TYPES[d.type].item];
  for(const it of L.items){if(it.got)continue;const x=Math.round(it.x-cam);if(x<-10||x>W+10)continue;const s=it.t==='b'?bs:SPR.heart;c.drawImage(s,x-(s.width>>1),it.y-(s.height>>1)+bob)}
- if(L.chest){drawChest(c,Math.round(L.chest.x-cam),L.chest.y,L.chest.open);const cy=L.cat.y-(L.catJ>0?Math.round(Math.sin((.6-L.catJ)/.6*Math.PI)*8):0);c.drawImage(SPR.cat,Math.round(L.cat.x-cam)-6,cy-10)}
+ if(L.chest){drawChest(c,Math.round(L.chest.x-cam),L.chest.y,L.chest.open);const cy=L.cat.y-(L.catJ>0?Math.round(Math.sin((.6-L.catJ)/.6*Math.PI)*8):0);c.drawImage(SPR.cat,Math.round(L.cat.x-cam)-7,cy-11)}
  for(const f of L.foes){const x=Math.round(f.x-cam);if(x<-12||x>W+12)continue;const s=blobSpr(L.foeCol);if(f.dead){if(f.sq<.5){c.globalAlpha=1-f.sq*2;c.drawImage(s,x-6,f.y-5,12,5);c.globalAlpha=1}}else{const q=RM?0:Math.floor(G.t*4)%2;c.drawImage(s,x-6,f.y-10+q,12,10-q)}}
  const p=G.p,happy=(L.chest&&L.chest.open)||G.met;
  const kissing=L.final&&G.met&&G.kiss,lean=kissing?(RM?3:Math.min(3,Math.floor(clamp((G.meetT-.3)/.5,0,1)*3.99))):0,kp=kissing&&(RM||G.meetT>.75)?{kiss:1}:{happy:1};
