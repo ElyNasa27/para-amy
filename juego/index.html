@@ -731,10 +731,11 @@ function drawLevel(){const c=gx,L=G.lvl,S=scene(L.scene),cam=G.cam,d=G.data;
  const p=G.p,happy=(L.chest&&L.chest.open)||G.met;
  const kissing=L.final&&G.met&&G.kiss,lean=kissing?(RM?3:Math.min(3,Math.floor(clamp((G.meetT-.3)/.5,0,1)*3.99))):0,kp=kissing&&(RM||G.meetT>.75)?{kiss:1}:{happy:1};
  const drawP2F=()=>drawChar(d.p2,L.p2x-cam,T(3),-1,!G.met?pose(G.t,1.4,false):kissing?kp:{happy:1,wave:Math.floor(G.t*5)%2+1},lean);
- if(!L.final){const h=G.hist[Math.max(0,G.hist.length-15)]||p,moving=Math.abs(h.vx)>12;drawChar(d.p2,h.x-h.face*12-cam,h.y,h.face,{legs:!h.onG?'jump':moving&&Math.floor(G.t*8+1)%2?'walk':'idle',blink:((G.t+1.3)%3.3)<.12,happy,breath:!moving&&!RM&&Math.floor(G.t*1.6+.5)%2===1})}
+ if(!L.final&&G.amy){const A=G.amy;drawChar(d.p2,A.x-cam,A.y,A.face,{legs:A.leg||'idle',blink:((G.t+1.3)%3.3)<.12,happy:happy||!!A.atk,breath:A.leg==='idle'&&!RM&&Math.floor(G.t*1.6+.5)%2===1})}
  if(!(p.inv>0&&Math.floor(G.t*15)%2)){const moving=Math.abs(p.vx)>12;drawChar(d.p1,p.x-cam,p.y,p.face,kissing?kp:{legs:!p.onG?'jump':moving&&Math.floor(p.anim/7)%2?'walk':'idle',blink:(G.t%3.3)<.12,happy,wave:G.met?Math.floor(G.t*5+1)%2+1:0,breath:!moving&&p.onG&&!RM&&Math.floor(G.t*1.6)%2===1},lean)}
  if(L.final)drawP2F();
  if(G.met&&(!G.kiss||G.kissed)){const mt=G.kiss?G.meetT-1:G.meetT;c.save();const s=1+Math.min(2,mt*1.6);c.translate((p.x+L.p2x)/2-cam,p.y-36-Math.min(12,mt*10));c.scale(s,s);glow(c,0,0,8,'#ff9fba',.4);di(SPR.heart,-5,-4.5);c.restore()}
+ if(!L.final&&G.amy&&G.amy.say){const A=G.amy,a=clamp(Math.min(A.say.t*3,(A.say.max-A.say.t)*5),0,1);drawSay(A.x-cam,A.y-30,A.say.s,a)}
  drawAmb();
  c.fillStyle=lg(c,0,0,0,18,[[0,'rgba(40,22,60,.6)'],[1,'rgba(40,22,60,.25)']]);c.fillRect(0,0,W,17.5);di(SPR.heart,4,3.6,11,9.9);c.save();c.translate(18,5);const sc=1+Math.max(0,G.pop)*.4;c.scale(sc,sc);txt('x'+G.hearts,0,0,8,'#ffffff','left','#000');c.restore();
  txt(L.final?'FINAL':`NIVEL ${G.li+1}/${d.mems.length}`,W-6,5,8,'#ffd166','right','#000');
@@ -811,7 +812,7 @@ function genLevel(m,i){const r=rng(hash((m.title||'n')+'|'+i)+i*7919),N=110,top=
 function genFinal(){const N=36,top=new Array(N).fill(T(3)),items=[];for(let c=4;c<N-7;c++)items.push({x:c*16+8,y:T(3)-14-(c%4===0?10:0),t:'h'});
  return{N,w:N*16,top,plats:[],items,foes:[],final:true,scene:G.data.type==='navidad'?'final_navidad':'final_amor',p2x:(N-4)*16+8}}
 function newPlayer(L){return{x:24,y:L.top[1],vx:0,vy:0,onG:true,face:1,buf:0,coy:0,inv:0,anim:0,safe:24}}
-function startLevel(i){const L=genLevel(G.data.mems[i],i);G.lvl=L;G.scene='level';G.met=false;G.p=newPlayer(L);G.cam=0;G.hist=[];G.lock=0;G.cardT=0;G.parts=[];G.texts=[];$('#game').dataset.ctl='on'}
+function startLevel(i){const L=genLevel(G.data.mems[i],i);G.lvl=L;G.scene='level';G.met=false;G.p=newPlayer(L);G.cam=0;G.hist=[];G.lock=0;G.cardT=0;G.parts=[];G.texts=[];amyReset(i===0);if(i!==0)G.amy.cd=2.5;$('#game').dataset.ctl='on'}
 function startFinal(){const L=genFinal();G.lvl=L;G.scene='final';G.met=false;G.letterShown=false;G.p=newPlayer(L);G.cam=0;G.hist=[];G.lock=0;G.parts=[];G.texts=[];$('#game').dataset.ctl='on'}
 function toMap(){G.scene='map';G.mapT=0;G.mapArr=false;$('#game').dataset.ctl='off';const n=G.data.mems.length+1;G.pts=[];for(let j=0;j<n;j++){G.pts.push({x:Math.round(34+j*((W-68)/(n-1))),y:j===n-1?112:(j%2?100:140)})}}
 function blocked(L,x,y){const c0=Math.floor((x-4)/16),c1=Math.floor((x+3)/16);for(let c=c0;c<=c1;c++){const t=L.top[c];if(t!==undefined&&t<y-.5)return true}return false}
@@ -819,7 +820,7 @@ function support(L,x,y0,y1){let best=null,full=true;const c0=Math.floor((x-4)/16
  for(let c=c0;c<=c1;c++){const t=L.top[c];if(t===undefined||t===Infinity){full=false;continue}if(y0<=t+.5&&y1>=t&&(!best||t<best.y))best={y:t,ground:true}}
  for(const pl of L.plats){if(x+3>=pl.x&&x-4<=pl.x+pl.w&&y0<=pl.y+.5&&y1>=pl.y&&(!best||pl.y<best.y))best={y:pl.y,ground:false}}
  if(best)best.full=full&&best.ground;return best}
-function respawn(){const p=G.p,L=G.lvl;p.x=p.safe;const t=L.top[Math.floor(p.x/16)];p.y=(t===Infinity||t===undefined?T(3):t)-30;p.vx=0;p.vy=0;p.inv=1;sfx('fall');G.shake=.25;floatTxt(p.x,p.y-10,'¡UPS!');vib(30);G.hist=[]}
+function respawn(){const p=G.p,L=G.lvl;p.x=p.safe;const t=L.top[Math.floor(p.x/16)];p.y=(t===Infinity||t===undefined?T(3):t)-30;p.vx=0;p.vy=0;p.inv=1;sfx('fall');G.shake=.25;floatTxt(p.x,p.y-10,'¡UPS!');vib(30);G.hist=[];if(G.amy&&!G.lvl.final){G.amy.atk=null;G.amy.ret=null;amySay('¡Arriba, morcita, tú puedes!',2.4)}}
 function update(dt){G.t+=dt;if(G.shake>0)G.shake-=dt;if(G.pop>0)G.pop-=dt*3;updAmb(dt);updParts(dt);
  if(G.rain>0){G.rain-=dt;if(Math.random()<(RM?.04:.3))G.parts.push({s:1,x:Math.random()*W,y:-8,vx:0,vy:22+Math.random()*25,g:0,life:14,max:14,spr:SPR.heart,sway:Math.random()*6})}
  if(G.scene==='map'){G.mapT+=dt;if(!G.mapArr&&G.mapT>1.5){G.mapArr=true;sfx('coin')}}
@@ -845,12 +846,37 @@ function play(dt){const L=G.lvl,p=G.p;
  for(const it of L.items){if(it.got)continue;if(Math.abs(p.x-it.x)<9&&p.y-22<it.y+4&&p.y>it.y-5){it.got=true;if(it.t==='b'){G.hearts+=5;sfx('bonus');floatTxt(it.x,it.y-6,'+5');burst(it.x,it.y,10,['#ffd166','#fff','#ff9fba'])}else{G.hearts++;sfx('coin');burst(it.x,it.y,6,['#ff5d8f','#ffb3c7','#fff'])}G.pop=1;vib(8)}}
  for(const f of L.foes){if(f.dead){f.sq+=dt;continue}f.x+=f.dir*16*dt;if(f.x<f.a){f.x=f.a;f.dir=1}if(f.x>f.b){f.x=f.b;f.dir=-1}
   if(Math.abs(p.x-f.x)<10&&p.y>f.y-9&&p.y-18<f.y){if(p.vy>30&&p.y<f.y-2){f.dead=true;p.vy=-240;sfx('stomp');burst(f.x,f.y-4,8,['#ff9fba','#fff',L.foeCol]);G.hearts+=2;G.pop=1;floatTxt(f.x,f.y-14,'+2');vib(15)}
-  else if(p.inv<=0){p.inv=1.2;p.vy=-170;p.vx=(p.x<f.x?-1:1)*130;G.lock=.3;sfx('hurt');G.shake=.3;vib(40);floatTxt(p.x,p.y-26,'¡AY!')}}}
+  else if(p.inv<=0&&!f.tg){p.inv=1.2;p.vy=-170;p.vx=(p.x<f.x?-1:1)*130;G.lock=.3;sfx('hurt');G.shake=.3;vib(40);floatTxt(p.x,p.y-26,'¡AY!');if(G.amy)amySay('¡Tranquila, morcita, aquí estoy!',2.4)}}}
  if(L.chest&&!L.chest.open&&Math.abs(p.x-L.chest.x)<14&&p.onG){L.chest.open=true;G.lock=99;p.vx=0;sfx('chest');burst(L.chest.x,L.chest.y-14,26,CONF);vib([20,30,20]);G.cardT=1.1;L.catJ=.6;setTimeout(()=>sfx('meow'),450)}
  if(L.final&&!G.met&&p.x>=L.p2x-15){G.met=true;G.meetT=0;G.kissed=false;G.lock=99;p.vx=0;p.face=1;G.kiss=G.data.type==='navidad'||G.data.type==='pareja';if(G.kiss){sfx('pop');vib(15)}else{sfx('win');vib([30,40,30,40,80]);G.rain=5;burst(L.p2x-6,p.y-30,34,CONF)}}
  const tgt=clamp(p.x-W*.35,0,L.w-W);G.cam+=(tgt-G.cam)*Math.min(1,dt*7);
- if(!L.final){G.hist.push({x:p.x,y:p.y,face:p.face,onG:p.onG,vx:p.vx});if(G.hist.length>40)G.hist.shift()}
+ if(!L.final){G.hist.push({x:p.x,y:p.y,face:p.face,onG:p.onG,vx:p.vx});if(G.hist.length>40)G.hist.shift();amyUpd(dt)}
  if(L.catJ>0)L.catJ-=dt}
+
+/* Amy cuida a Ely: elimina monstruos y le da ánimos */
+const AMY_MOTIV=['¡Vamos, morcita!','¡Tú puedes, morcita!','Aquí estoy contigo, morcita','¡Qué bien lo haces, morcita!','Sigue así, morcita','¡Eres la mejor, morcita!','Contigo todo es más bonito, morcita'],
+ AMY_FIGHT=['¡Nadie te toca, morcita!','¡Yo te protejo, morcita!','¡Fuera de aquí, monstruo!','Tranquila, morcita, ya pasó'];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function amySay(s,t=2.8){G.amy.say={s,t,max:t};G.amy.cd=9+Math.random()*5}
+function amyReset(first){G.amy={x:G.p.x-12,y:G.p.y,face:1,atk:null,ret:null,say:null,cd:first?99:3+Math.random()*3,chestSaid:false,intro:first?.6:0}}
+function amyUpd(dt){const A=G.amy,L=G.lvl,p=G.p;if(!A)return;
+ const h=G.hist[Math.max(0,G.hist.length-15)]||p,fx=h.x-h.face*12,fy=h.y;
+ if(A.say){A.say.t-=dt;if(A.say.t<=0)A.say=null}
+ if(A.intro>0){A.intro-=dt;if(A.intro<=0)amySay('Yo voy a cuidarte',3.4)}
+ if(A.atk){const k=A.atk;k.t+=dt;const f=k.f,u=Math.min(1,k.t/k.dur);
+  A.x=k.x0+(f.x-k.x0)*u;A.y=k.y0+(f.y-k.y0)*u-Math.sin(u*Math.PI)*30;A.face=f.x>=k.x0?1:-1;A.leg='jump';
+  if(f.dead&&u<1){A.atk=null;A.ret={t:0,x0:A.x,y0:A.y}}
+  else if(u>=1){f.dead=true;sfx('stomp');burst(f.x,f.y-4,10,['#ff9fba','#fff',L.foeCol]);G.hearts+=2;G.pop=1;floatTxt(f.x,f.y-14,'+2');vib(15);A.atk=null;A.ret={t:0,x0:f.x,y0:f.y};amySay(pick(AMY_FIGHT),2.4)}}
+ else if(A.ret){const r=A.ret;r.t+=dt;const u=Math.min(1,r.t/.45);A.x=r.x0+(fx-r.x0)*u;A.y=r.y0+(fy-r.y0)*u-Math.sin(u*Math.PI)*16;A.face=fx>=r.x0?1:-1;A.leg='jump';if(u>=1)A.ret=null}
+ else{A.x=fx;A.y=fy;A.face=h.face;A.leg=!h.onG?'jump':Math.abs(h.vx)>12&&Math.floor(G.t*8+1)%2?'walk':'idle';
+  let best=null,bd=1e9;for(const f of L.foes){if(f.dead||f.tg)continue;const d=(f.x-p.x)*(p.face||1);if(d>-20&&d<95&&Math.abs(f.x-p.x)<bd){bd=Math.abs(f.x-p.x);best=f}}
+  if(best&&G.lock<=0){best.tg=true;A.atk={f:best,t:0,dur:.5,x0:A.x,y0:A.y};sfx('jump')}}
+ if(!A.say&&!A.intro){A.cd-=dt;if(L.chest&&!A.chestSaid&&L.chest.x-p.x<110){A.chestSaid=true;amySay('¡Ya casi llegamos, morcita!')}else if(A.cd<=0)amySay(pick(AMY_MOTIV))}}
+function drawSay(x,y,s,a){const c=gx,lines=wrapLines(s,118,6,3);c.font='6px PS2P, monospace';const tw=Math.max(...lines.map(l=>c.measureText(l).width)),bw=tw+10,bh=lines.length*8+6;
+ const bx=clamp(x-bw/2,3,W-bw-3),by=Math.max(20,y-bh-6);c.save();c.globalAlpha=a;softShadow(c,bx+bw/2,by+bh+2,bw*.5,2.4,.25);
+ c.fillStyle='#ffffff';rrect(c,bx,by,bw,bh,4);c.fill();c.beginPath();const tx=clamp(x,bx+6,bx+bw-6);c.moveTo(tx-3,by+bh-.5);c.lineTo(tx,by+bh+4.5);c.lineTo(tx+3,by+bh-.5);c.closePath();c.fill();
+ c.strokeStyle='#ff8fb1';c.lineWidth=.8;rrect(c,bx,by,bw,bh,4);c.stroke();
+ lines.forEach((l,i)=>txt(l,bx+bw/2,by+4+i*8,6,'#3a2440','center',null));c.restore()}
 /* dibujo */
 function txt(s,x,y,size=8,col='#fff',al='center',sh='#3a2440'){const c=gx;c.font=`${size}px PS2P, monospace`;c.textAlign=al;c.textBaseline='top';if(sh){c.fillStyle=sh;c.fillText(s,x+1,y+1)}c.fillStyle=col;c.fillText(s,x,y)}
 function wrapLines(s,maxW,size,maxL){gx.font=`${size}px PS2P, monospace`;const words=s.split(/\s+/);const lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(gx.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);if(lines.length>maxL){lines.length=maxL;lines[maxL-1]=lines[maxL-1].replace(/.{0,2}$/,'…')}return lines}
