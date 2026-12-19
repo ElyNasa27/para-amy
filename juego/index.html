@@ -127,6 +127,7 @@ textarea{resize:vertical;line-height:1.45}
 @keyframes gin{0%{transform:translateY(-100%)}70%{transform:translateY(10px)}100%{transform:none}}
 .gtop{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 8px);z-index:6;display:flex;flex-direction:column;gap:8px}
 .gtop .ibtn{width:38px;height:38px;font-size:15px;opacity:.85}
+.gtop .ibtn[hidden]{display:none}
 .gstage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 #gc{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .ctrl{position:absolute;inset:0;z-index:3;display:flex}
@@ -196,7 +197,7 @@ textarea{resize:vertical;line-height:1.45}
 </head>
 <body data-type="navidad" style="background:#1b1224">
 <div id="game" data-ctl="off">
-  <div class="gtop"><button class="ibtn dark" id="gm" type="button" aria-label="Silenciar">🔊</button></div>
+  <div class="gtop"><button class="ibtn dark" id="gm" type="button" aria-label="Silenciar">🔊</button><button class="ibtn dark" id="gfs" type="button" aria-label="Pantalla completa" hidden>⛶</button></div>
   <div class="gstage" id="gstage"><canvas id="gc" width="320" height="180" aria-label="Juego"></canvas></div>
   <div class="ctrl" id="ctrl">
     <div class="zone" id="zl"><div class="dpad" id="dpad" aria-hidden="true"><span>◀</span><span>▶</span></div></div>
@@ -463,7 +464,17 @@ zl.addEventListener('pointermove',e=>{if(ptrs.has(e.pointerId)){ptrs.set(e.point
 zr.addEventListener('pointerdown',e=>{e.preventDefault();if(G.ov)return;if(menu()){tap();return}try{zr.setPointerCapture(e.pointerId)}catch(_){}jps.add(e.pointerId);I.jp=true;I.jh=true;jb.classList.add('on')});
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>zr.addEventListener(t,e=>{jps.delete(e.pointerId);if(!jps.size){I.jh=false;jb.classList.remove('on')}}));
 $('#port').onclick=()=>{$('#game').classList.add('port');setTimeout(gResize,30)};
-function goLand(){if(!matchMedia('(pointer:coarse)').matches)return;try{const el=document.documentElement;if(document.fullscreenElement||!el.requestFullscreen)return;el.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}}
+const FSEL=document.documentElement,fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement),fsReq=FSEL.requestFullscreen?o=>FSEL.requestFullscreen(o):FSEL.webkitRequestFullscreen?()=>{FSEL.webkitRequestFullscreen();return Promise.resolve()}:null;
+let wantFS=true;
+function lockLand(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}
+function enterFS(){if(!fsReq||fsOn())return;try{const r=fsReq({navigationUI:'hide'});if(r&&r.then)r.then(()=>{wantFS=false;lockLand()}).catch(()=>{})}catch(e){}}
+function goLand(){if(!matchMedia('(pointer:coarse)').matches)return;enterFS()}
+/* en celulares el navegador solo deja abrir pantalla completa al soltar el dedo, no al tocar */
+['pointerup','touchend','click'].forEach(t=>document.addEventListener(t,e=>{if(!wantFS||fsOn()||e.target.closest('#gm,#gfs'))return;if(G.scene==='title'||G.scene==='map')goLand()},{passive:true}));
+const gfs=$('#gfs');if(fsReq&&matchMedia('(pointer:coarse)').matches)gfs.hidden=false;
+gfs.onclick=()=>{if(fsOn()){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}else enterFS()};
+const updFS=()=>{gfs.textContent=fsOn()?'✕':'⛶';gfs.setAttribute('aria-label',fsOn()?'Salir de pantalla completa':'Pantalla completa');setTimeout(()=>{if(G.running)gResize()},120)};
+document.addEventListener('fullscreenchange',updFS);document.addEventListener('webkitfullscreenchange',updFS);
 $('#game').addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{if(!G.running||G.ov)return;const k=e.key;
  if(k==='ArrowLeft'||k==='a'||k==='A'){I.l=true;e.preventDefault()}
