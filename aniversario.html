@@ -54,6 +54,10 @@ body{margin:0;background:var(--sky1);color:var(--ink);font:16px/1.4 Fredoka,syst
 @keyframes jump{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-26px)}}
 .sway{transform-box:view-box;transform-origin:217px 318px;animation:sway 3.2s ease-in-out infinite}
 @keyframes sway{50%{transform:rotate(-6deg)}}
+.tail{transform-box:view-box;transform-origin:322px 414px;animation:wag 1.4s ease-in-out infinite alternate}
+@keyframes wag{from{transform:rotate(-12deg)}to{transform:rotate(10deg)}}
+.chead{transform-box:view-box;transform-origin:272px 410px;animation:tilt 4s ease-in-out infinite}
+@keyframes tilt{0%,60%,100%{transform:none}70%,85%{transform:rotate(-10deg)}}
 .kiss{transform-box:view-box;transform-origin:130px 345px;animation:kiss 3.2s ease-in-out infinite}
 @keyframes kiss{0%,30%,88%,100%{transform:none}42%,54%,68%{transform:translate(-20px,4px) rotate(-13deg)}48%,61%{transform:translate(-13px,3px) rotate(-9deg)}}
 .m2{opacity:0;animation:pk 3.2s infinite}.m1{animation:pk2 3.2s infinite}
@@ -82,6 +86,30 @@ body{margin:0;background:var(--sky1);color:var(--ink);font:16px/1.4 Fredoka,syst
     </defs>
     <ellipse cx="170" cy="432" rx="44" ry="7" fill="rgba(90,50,110,.22)"/>
     <ellipse cx="58" cy="432" rx="44" ry="7" fill="rgba(90,50,110,.22)"/>
+    <!-- gatito -->
+    <g class="cat">
+      <ellipse cx="294" cy="433" rx="36" ry="5" fill="rgba(90,50,110,.22)"/>
+      <path class="tail" d="M322 414 Q344 400 334 376" fill="none" stroke="#1f1d26" stroke-width="8" stroke-linecap="round"/>
+      <ellipse cx="300" cy="414" rx="28" ry="18" fill="#1f1d26"/>
+      <ellipse cx="281" cy="418" rx="10" ry="11" fill="#fff"/>
+      <ellipse cx="268" cy="430" rx="7" ry="4.5" fill="#fff"/>
+      <ellipse cx="285" cy="430" rx="7" ry="4.5" fill="#fff"/>
+      <g class="chead">
+        <path d="M255 382 L252 359 L269 372 Z M289 382 L292 359 L275 372 Z" fill="#1f1d26"/>
+        <path d="M257 378 L256 365 L265 372 Z M287 378 L288 365 L279 372 Z" fill="#ff9fb6"/>
+        <circle cx="272" cy="392" r="20" fill="#1f1d26"/>
+        <path d="M272 381 L263 396 Q260 408 272 410 Q284 408 281 396 Z" fill="#fff"/>
+        <ellipse cx="263" cy="390" rx="4" ry="4.6" fill="#8ee05f"/>
+        <ellipse cx="281" cy="390" rx="4" ry="4.6" fill="#8ee05f"/>
+        <ellipse cx="263" cy="390.5" rx="1.4" ry="3.4" fill="#111"/>
+        <ellipse cx="281" cy="390.5" rx="1.4" ry="3.4" fill="#111"/>
+        <circle cx="264.3" cy="388.5" r="1" fill="#fff"/>
+        <circle cx="282.3" cy="388.5" r="1" fill="#fff"/>
+        <path d="M269.5 399 L274.5 399 L272 402 Z" fill="#ff7f9e"/>
+        <path d="M272 402 Q270 405 267.5 404 M272 402 Q274 405 276.5 404" fill="none" stroke="#555" stroke-width="1" stroke-linecap="round"/>
+        <g stroke="#ddd" stroke-width=".8"><path d="M262 401 L248 398 M262 403 L249 405"/><path d="M282 401 L296 398 M282 403 L295 405"/></g>
+      </g>
+    </g>
     <g class="jump">
       <g class="sway">
         <path d="M235 171 C 232 215, 222 260, 217 316" fill="none" stroke="#9b6b9a" stroke-width="2"/>
